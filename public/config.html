@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EventTracker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="config.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><i class="fa-solid fa-calendar-check"></i> <span data-i18n="UI_TITLE">EventTracker</span></h1>
+    <label class="lang">
+      <span class="sr-only" data-i18n="UI_LANGUAGE">Language</span>
+      <select id="lang-select">
+        <option value="de">Deutsch</option>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="it">Italiano</option>
+      </select>
+    </label>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button type="button" class="tab active" data-tab="events"><i class="fa-solid fa-list"></i> <span data-i18n="UI_TAB_EVENTS">Events</span></button>
+    <button type="button" class="tab" data-tab="alert"><i class="fa-solid fa-bell"></i> <span data-i18n="UI_TAB_ALERT">Alert</span></button>
+    <button type="button" class="tab" data-tab="types"><i class="fa-solid fa-tags"></i> <span data-i18n="UI_TAB_TYPES">Types</span></button>
+    <button type="button" class="tab" data-tab="sources"><i class="fa-solid fa-globe"></i> <span data-i18n="UI_TAB_SOURCES">Sources</span></button>
+    <button type="button" class="tab" data-tab="display"><i class="fa-solid fa-display"></i> <span data-i18n="UI_TAB_DISPLAY">Display</span></button>
+  </nav>
+
+  <main>
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="card alert-card" id="alert-status">
+      <div class="alert-line">
+        <i class="fa-solid fa-bell" id="alert-icon"></i>
+        <div>
+          <div class="alert-head" id="alert-head"></div>
+          <div class="alert-sub" id="alert-sub"></div>
+        </div>
+      </div>
+      <div class="actions" id="alert-actions">
+        <button id="dismiss-btn" class="btn" type="button" hidden><i class="fa-solid fa-check"></i> <span data-i18n="UI_DISMISS">Acknowledge</span></button>
+      </div>
+    </section>
+
+    <!-- Events -->
+    <section class="card panel" data-panel="events">
+      <div class="section-head">
+        <h2 data-i18n="UI_EVENTS">Events</h2>
+        <div class="head-actions">
+          <button id="refresh-btn" class="btn" type="button"><i class="fa-solid fa-rotate"></i> <span data-i18n="UI_REFRESH">Refresh now</span></button>
+          <button id="add-event-btn" class="btn primary" type="button"><i class="fa-solid fa-plus"></i> <span data-i18n="UI_ADD_EVENT">Add event</span></button>
+        </div>
+      </div>
+      <p class="hint" data-i18n="UI_EVENTS_HINT"></p>
+      <ul id="event-list" class="item-list"></ul>
+      <p id="events-empty" class="empty" data-i18n="UI_NO_EVENTS" hidden>No events.</p>
+    </section>
+
+    <!-- Alert settings -->
+    <section class="card panel" data-panel="alert" hidden>
+      <h2 data-i18n="UI_ALERT_SETTINGS">Alert</h2>
+      <form id="alert-form" class="settings">
+        <label class="check"><input type="checkbox" name="alertEnabled"> <span data-i18n="UI_SET_ALERT_ENABLED">Alert before the next event</span></label>
+        <div class="row">
+          <label class="field">
+            <span data-i18n="UI_SET_ALERT_DAYS">Days before</span>
+            <input type="number" name="alertDaysBefore" min="0" max="14" required>
+          </label>
+          <label class="field">
+            <span data-i18n="UI_SET_ALERT_TIME">From (time)</span>
+            <input type="time" name="alertTime" required>
+          </label>
+        </div>
+        <p class="hint" data-i18n="UI_SET_ALERT_HINT"></p>
+        <label class="field">
+          <span data-i18n="UI_SET_ALERT_UNTIL">Show alert until</span>
+          <select name="alertUntil">
+            <option value="start" data-i18n="UI_UNTIL_START">the event starts</option>
+            <option value="end" data-i18n="UI_UNTIL_END">the event ends</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="alertPopup"> <span data-i18n="UI_SET_ALERT_POPUP">Show popup (alert module)</span></label>
+        <label class="check"><input type="checkbox" name="alertSound"> <span data-i18n="UI_SET_ALERT_SOUND">Play sound</span></label>
+        <label class="field">
+          <span data-i18n="UI_SET_ALERT_REPEAT">Repeat popup/sound every … minutes (0 = once)</span>
+          <input type="number" name="alertRepeatMinutes" min="0" max="1440" required>
+        </label>
+        <div class="actions">
+          <button id="test-alert-btn" class="btn" type="button"><i class="fa-solid fa-bullhorn"></i> <span data-i18n="UI_TEST_ALERT">Test on mirror</span></button>
+          <button id="reset-alert-btn" class="btn" type="button"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="UI_RESET_DISMISSED">Re-enable acknowledged alerts</span></button>
+          <button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="UI_SAVE_SETTINGS">Save settings</span></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Types -->
+    <section class="card panel" data-panel="types" hidden>
+      <div class="section-head">
+        <h2 data-i18n="UI_TYPES">Event types</h2>
+        <button id="add-type-btn" class="btn primary" type="button"><i class="fa-solid fa-plus"></i> <span data-i18n="UI_ADD_TYPE">Add type</span></button>
+      </div>
+      <p class="hint" data-i18n="UI_TYPES_HINT"></p>
+      <ul id="type-list" class="item-list"></ul>
+      <p id="types-empty" class="empty" data-i18n="UI_NO_TYPES" hidden>No types.</p>
+    </section>
+
+    <!-- Sources -->
+    <section class="card panel" data-panel="sources" hidden>
+      <div class="section-head">
+        <h2 data-i18n="UI_SOURCES">Sources</h2>
+        <button id="add-source-btn" class="btn primary" type="button"><i class="fa-solid fa-plus"></i> <span data-i18n="UI_ADD_SOURCE">Add source</span></button>
+      </div>
+      <p class="hint" data-i18n="UI_SOURCES_HINT"></p>
+      <ul id="source-list" class="item-list"></ul>
+      <p id="sources-empty" class="empty" data-i18n="UI_NO_SOURCES" hidden>No sources.</p>
+      <form id="fetch-form" class="settings">
+        <div class="row">
+          <label class="field">
+            <span data-i18n="UI_SET_INTERVAL">Update every … hours</span>
+            <input type="number" name="updateIntervalHours" min="1" max="168" required>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" name="fetchDetails"> <span data-i18n="UI_SET_FETCH_DETAILS">Read times and descriptions from the detail pages</span></label>
+        <div class="actions">
+          <button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="UI_SAVE_SETTINGS">Save settings</span></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Display -->
+    <section class="card panel" data-panel="display" hidden>
+      <h2 data-i18n="UI_DISPLAY">Display</h2>
+      <form id="display-form" class="settings">
+        <div class="row">
+          <label class="field">
+            <span data-i18n="UI_SET_MAX_EVENTS">Maximum number of events (0 = all)</span>
+            <input type="number" name="maxEvents" min="0" max="100" required>
+          </label>
+          <label class="field">
+            <span data-i18n="UI_SET_MAX_DAYS">Only show the next … days (0 = all)</span>
+            <input type="number" name="maxDaysAhead" min="0" max="3650" required>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" name="showDate"> <span data-i18n="UI_SET_SHOW_DATE">Show date</span></label>
+        <label class="check"><input type="checkbox" name="showTime"> <span data-i18n="UI_SET_SHOW_TIME">Show time</span></label>
+        <label class="check"><input type="checkbox" name="showIcons"> <span data-i18n="UI_SET_SHOW_ICONS">Show icons</span></label>
+        <label class="check"><input type="checkbox" name="showDescription"> <span data-i18n="UI_SET_SHOW_DESC">Show description</span></label>
+        <label class="check"><input type="checkbox" name="highlightNext"> <span data-i18n="UI_SET_HIGHLIGHT">Highlight next event</span></label>
+        <div class="actions">
+          <button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="UI_SAVE_SETTINGS">Save settings</span></button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Event dialog -->
+  <dialog id="event-dialog">
+    <form id="event-form" method="dialog">
+      <h2 id="event-dialog-title"></h2>
+      <p class="hint" id="event-web-hint" data-i18n="UI_WEB_EVENT_HINT" hidden></p>
+      <label class="field">
+        <span data-i18n="UI_FIELD_TITLE">Title</span>
+        <input type="text" name="title" maxlength="120" required autocomplete="off">
+      </label>
+      <div class="row">
+        <label class="field">
+          <span data-i18n="UI_FIELD_DATE">Date</span>
+          <input type="date" name="date" required>
+        </label>
+        <label class="field">
+          <span data-i18n="UI_FIELD_TIME">From</span>
+          <input type="time" name="time">
+        </label>
+        <label class="field">
+          <span data-i18n="UI_FIELD_END_TIME">Until</span>
+          <input type="time" name="endTime">
+        </label>
+      </div>
+      <p class="hint" data-i18n="UI_FIELD_TIME_HINT">Leave empty for all-day events</p>
+      <label class="field">
+        <span data-i18n="UI_FIELD_DESCRIPTION">Description</span>
+        <textarea name="description" rows="3" maxlength="1000"></textarea>
+      </label>
+      <hr>
+      <label class="field">
+        <span data-i18n="UI_FIELD_LABEL">Display name on the mirror (optional)</span>
+        <input type="text" name="label" maxlength="100" autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="UI_FIELD_TYPE">Type</span>
+        <select name="typeId"></select>
+      </label>
+      <label class="field">
+        <span data-i18n="UI_FIELD_ALERT">Alert</span>
+        <select name="alert">
+          <option value="" data-i18n="UI_ALERT_FROM_TYPE">as defined by the type</option>
+          <option value="true" data-i18n="UI_ALERT_ON">always</option>
+          <option value="false" data-i18n="UI_ALERT_OFF">never</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="hidden"> <span data-i18n="UI_FIELD_HIDDEN">Hide on the mirror</span></label>
+      <p id="event-error" class="error" hidden></p>
+      <div class="actions">
+        <button class="btn" type="button" data-close data-i18n="UI_CANCEL">Cancel</button>
+        <button class="btn primary" type="submit" data-i18n="UI_SAVE">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Type dialog -->
+  <dialog id="type-dialog">
+    <form id="type-form" method="dialog">
+      <h2 id="type-dialog-title"></h2>
+      <label class="field">
+        <span data-i18n="UI_FIELD_NAME">Name</span>
+        <input type="text" name="name" maxlength="60" required autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="UI_FIELD_MATCH">Keywords</span>
+        <input type="text" name="match" maxlength="300" autocomplete="off">
+      </label>
+      <p class="hint" data-i18n="UI_FIELD_MATCH_HINT"></p>
+      <label class="field">
+        <span data-i18n="UI_FIELD_LABEL">Display name on the mirror (optional)</span>
+        <input type="text" name="label" maxlength="60" autocomplete="off">
+      </label>
+      <div class="row">
+        <label class="field grow">
+          <span data-i18n="UI_FIELD_ICON">Icon</span>
+          <span class="icon-input">
+            <i id="icon-preview" class="fa-solid fa-calendar-day fa-fw"></i>
+            <input type="text" name="icon" maxlength="60" placeholder="calendar-day" autocomplete="off" pattern="[A-Za-z0-9 \-]*">
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="UI_FIELD_COLOR">Color</span>
+          <input type="color" name="color" value="#ffffff">
+        </label>
+      </div>
+      <p class="hint" data-i18n="UI_FIELD_ICON_HINT">Font Awesome name</p>
+      <div class="icon-picks" id="icon-picks"></div>
+      <label class="check"><input type="checkbox" name="alert" checked> <span data-i18n="UI_FIELD_TYPE_ALERT">Alert for this type</span></label>
+      <label class="check"><input type="checkbox" name="enabled" checked> <span data-i18n="UI_FIELD_ENABLED">Show on the mirror</span></label>
+      <p id="type-error" class="error" hidden></p>
+      <div class="actions">
+        <button class="btn" type="button" data-close data-i18n="UI_CANCEL">Cancel</button>
+        <button class="btn primary" type="submit" data-i18n="UI_SAVE">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Source dialog -->
+  <dialog id="source-dialog">
+    <form id="source-form" method="dialog">
+      <h2 id="source-dialog-title"></h2>
+      <label class="field">
+        <span data-i18n="UI_FIELD_NAME">Name</span>
+        <input type="text" name="name" maxlength="100" autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="UI_FIELD_URL">Address (URL)</span>
+        <input type="url" name="url" maxlength="500" required placeholder="https://" autocomplete="off">
+      </label>
+      <p class="hint" data-i18n="UI_FIELD_URL_HINT"></p>
+      <label class="check"><input type="checkbox" name="enabled" checked> <span data-i18n="UI_FIELD_SOURCE_ENABLED">Active</span></label>
+      <p id="source-error" class="error" hidden></p>
+      <div class="actions">
+        <button class="btn" type="button" data-close data-i18n="UI_CANCEL">Cancel</button>
+        <button class="btn primary" type="submit" data-i18n="UI_SAVE">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="token-dialog">
+    <form id="token-form" method="dialog">
+      <h2 data-i18n="UI_TOKEN_TITLE">Access key</h2>
+      <p class="hint" data-i18n="UI_TOKEN_HINT"></p>
+      <label class="field">
+        <span data-i18n="UI_TOKEN_TITLE">Access key</span>
+        <input type="password" name="token" required autocomplete="current-password">
+      </label>
+      <div class="actions">
+        <button class="btn primary" type="submit">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../core.js"></script>
+  <script src="config.js"></script>
+</body>
+</html>

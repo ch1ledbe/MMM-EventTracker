@@ -1,0 +1,42 @@
+{
+  "name": "mmm-eventtracker",
+  "version": "1.0.0",
+  "description": "MagicMirror² module that shows events from a municipality website (e.g. waste collection calendar) with an alert before the next event, configurable through a web interface.",
+  "main": "MMM-EventTracker.js",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "node --test test/",
+    "preview": "node dev/server.js 8091 de"
+  },
+  "keywords": [
+    "MagicMirror",
+    "MagicMirror²",
+    "module",
+    "waste collection",
+    "Entsorgungskalender",
+    "Abfuhr",
+    "events",
+    "alert",
+    "web configuration"
+  ],
+  "author": "Bernhard Ledermann",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ch1ledbe/MMM-EventTracker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ch1ledbe/MMM-EventTracker/issues"
+  },
+  "homepage": "https://github.com/ch1ledbe/MMM-EventTracker#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint": "^10.14.0",
+    "globals": "^17.14.0"
+  }
+}

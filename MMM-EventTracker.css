@@ -1,0 +1,112 @@
+.eventtracker {
+  --et-color: #fff;
+}
+
+.eventtracker table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.eventtracker .et-row td {
+  padding: 4px 0;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.eventtracker .et-icon {
+  width: 1.6em;
+  padding-right: 10px !important;
+  color: var(--et-color);
+  text-align: center;
+}
+
+.eventtracker .et-main {
+  text-align: left;
+  padding-right: 20px !important;
+}
+
+.eventtracker .et-title,
+.eventtracker .et-desc {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 18em;
+}
+
+.eventtracker .et-when {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Highlighted next event */
+.eventtracker .et-next td {
+  padding-bottom: 10px;
+}
+
+.eventtracker .et-next .et-icon {
+  font-size: 1.5em;
+}
+
+.eventtracker .et-next .et-title {
+  font-size: 1.2em;
+}
+
+.eventtracker .et-next .et-when {
+  color: #fff;
+  font-size: 1.1em;
+}
+
+.eventtracker .et-row:not(.et-next) {
+  opacity: 0.85;
+}
+
+.eventtracker .et-alerting .et-icon i,
+.eventtracker .et-running .et-icon i {
+  animation: et-pulse 2s ease-in-out infinite;
+}
+
+/* Alert banner */
+.eventtracker .et-alert {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 2px solid var(--et-color);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--et-color) 14%, transparent);
+  text-align: left;
+  cursor: pointer;
+  animation: et-glow 2.4s ease-in-out infinite;
+}
+
+.eventtracker .et-alert-icon {
+  font-size: 1.8em;
+  color: var(--et-color);
+  animation: et-ring 2.4s ease-in-out infinite;
+}
+
+.eventtracker .et-alert-title {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--et-color);
+}
+
+.eventtracker .et-alert-message {
+  font-size: 1.1em;
+  line-height: 1.25;
+}
+
+@keyframes et-pulse {
+  50% { opacity: 0.4; }
+}
+
+@keyframes et-glow {
+  50% { box-shadow: 0 0 18px color-mix(in srgb, var(--et-color) 55%, transparent); }
+}
+
+@keyframes et-ring {
+  0%, 50%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(-12deg); }
+  20%, 40% { transform: rotate(12deg); }
+}
