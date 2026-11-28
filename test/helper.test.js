@@ -74,10 +74,14 @@ test("validation", () => {
 	assert.strictEqual(helper.validateSettings({ alertUntil: "never" }).error, "invalid_alertUntil");
 });
 
-test("init seeds default source and types once", () => {
+test("does not override init(), which MagicMirror calls without arguments", () => {
+	assert.strictEqual(Object.prototype.hasOwnProperty.call(definition, "init"), false);
+});
+
+test("setup seeds default source and types once", () => {
 	const helper = createHelper();
 	helper.refresh = () => {};
-	helper.init({ language: "de" });
+	helper.setup({ language: "de" });
 	assert.strictEqual(helper.state.sources.length, 1);
 	assert.match(helper.state.sources[0].url, /lohn-ammannsegg/);
 	assert.ok(helper.state.types.length >= 5);

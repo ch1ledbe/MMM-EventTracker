@@ -111,7 +111,7 @@ module.exports = NodeHelper.create({
 	// ---------- mirror communication ----------
 
 	socketNotificationReceived (notification, payload) {
-		if (notification === "EVENTTRACKER_INIT") return this.init(payload || {});
+		if (notification === "EVENTTRACKER_INIT") return this.setup(payload || {});
 		if (notification === "EVENTTRACKER_DISMISS" && payload && typeof payload.key === "string") {
 			this.dismiss(payload.key);
 			this.save();
@@ -119,7 +119,8 @@ module.exports = NodeHelper.create({
 		}
 	},
 
-	init (payload) {
+	// Not named init(): MagicMirror calls init() without arguments when it creates the helper.
+	setup (payload) {
 		this.apiToken = typeof payload.apiToken === "string" ? payload.apiToken : "";
 		this.language = LANGUAGES.includes(payload.language) ? payload.language : "en";
 		this.configDefaults = this.validateSettings(payload.defaults || {}).value || {};
