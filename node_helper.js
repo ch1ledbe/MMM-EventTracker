@@ -196,11 +196,17 @@ module.exports = NodeHelper.create({
 		return this.fetching;
 	},
 
-	async download (url) {
+	async download (url, retries = 3) {
 		const res = await fetch(url, {
 			headers: { "User-Agent": USER_AGENT, Accept: "text/html,text/calendar;q=0.9,*/*;q=0.8" },
 			signal: AbortSignal.timeout(FETCH_TIMEOUT)
 		});
+		// Rate limited (the GOViS servers allow ~4 quick requests): wait as told and try again.
+		if ((res.status === 429 || res.status === 503) && retries > 0) {
+			const seconds = Math.min(Math.max(Number(res.headers.get("retry-after")) || 10, 1), 60);
+			await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+			return this.download(url, retries - 1);
+		}
 		if (!res.ok) throw new Error(`HTTP ${res.status}`);
 		return { text: await res.text(), contentType: res.headers.get("content-type") || "" };
 	},

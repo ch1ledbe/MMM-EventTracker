@@ -4,6 +4,12 @@ A [MagicMirror²](https://magicmirror.builders/) module that shows upcoming even
 
 **Languages:** German, English, French, Italian (mirror and web interface).
 
+| On the mirror | Alert the evening before |
+| --- | --- |
+| ![Upcoming collections on the mirror](images/screenshot.png) | ![Alert banner for tomorrow's collection](images/alert.png) |
+
+![Web interface – events](images/web-config.png)
+
 ## Features
 
 - Reads events automatically from
@@ -112,6 +118,12 @@ Open `http://<mirror-ip>:8080/eventtracker` (port as in your MagicMirror `config
 | Sources | websites and their last update status, update interval |
 | Display | number of events, date/time/icons/description |
 
+A tab can be opened directly, e.g. `http://<mirror-ip>:8080/eventtracker#alert`.
+
+| Alert settings | Event types |
+| --- | --- |
+| ![Alert settings](images/web-alert.png) | ![Event types](images/web-types.png) |
+
 The data is stored in `data/eventtracker.json`.
 
 ## Development
@@ -124,6 +136,14 @@ npm run preview      # standalone preview without MagicMirror: http://localhost:
 ```
 
 Set `EVENTTRACKER_OFFLINE=1` for the preview to use the test fixtures instead of the real website.
+
+Preview URL parameters for screenshots: `?screenshot` hides the dev note, `&header=Waste%20collection` sets the module header, `&now=2026-12-09T19:00:00` pretends it is that time (e.g. to show an active alert). The images in `images/` were taken with headless Chrome against `node dev/server.js 8092 en`:
+
+```bash
+chrome --headless=new --hide-scrollbars --force-dark-mode --lang=en-US --window-size=560,420 \
+  --virtual-time-budget=8000 --screenshot=images/alert.png \
+  "http://localhost:8092/?screenshot&header=Waste%20collection&now=2026-12-09T19:00:00"
+```
 
 ## License
 

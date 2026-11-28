@@ -1,6 +1,6 @@
 {
   "name": "mmm-eventtracker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MagicMirror² module that shows events from a municipality website (e.g. waste collection calendar) with an alert before the next event, configurable through a web interface.",
   "main": "MMM-EventTracker.js",
   "scripts": {

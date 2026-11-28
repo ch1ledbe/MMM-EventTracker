@@ -34,7 +34,27 @@
 
   <script src="/dev/config.js"></script>
   <script>
-    if (location.search.includes("screenshot")) document.querySelector(".devnote").remove();
+    // Query parameters for screenshots:
+    //   ?screenshot          hide the dev note and the popup stand-in
+    //   &header=Text         module header (default "Entsorgung")
+    //   &now=2026-12-09T19:00  pretend it is this time (to show an active alert)
+    const params = new URLSearchParams(location.search);
+    if (params.has("screenshot")) {
+      document.querySelector(".devnote").remove();
+      document.getElementById("popup").remove();
+    }
+    if (params.get("header")) document.querySelector(".module header").textContent = params.get("header");
+    if (params.get("now")) {
+      const RealDate = Date;
+      const offset = new RealDate(params.get("now")) - RealDate.now();
+      window.Date = class extends RealDate {
+        constructor (...args) {
+          if (args.length === 0) super(RealDate.now() + offset);
+          else super(...args);
+        }
+        static now () { return RealDate.now() + offset; }
+      };
+    }
     window.Log = console;
     window.Module = { register (name, definition) { window.__module = { name, definition }; } };
   </script>
@@ -64,7 +84,9 @@
         },
         sendNotification (notification, payload) {
           console.log("notification", notification, payload);
-          document.getElementById("notes").textContent = `last notification: ${notification}`;
+          const notes = document.getElementById("notes");
+          if (notes) notes.textContent = `last notification: ${notification}`;
+          if (!popup) return;
           if (notification === "SHOW_ALERT") {
             popup.innerHTML = "";
             const icon = document.createElement("i");

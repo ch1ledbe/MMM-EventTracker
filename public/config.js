@@ -647,8 +647,11 @@
 			});
 			return btn;
 		}));
+		// a tab can be opened directly: /eventtracker#alert
+		const isTab = (name) => /^[a-z]+$/.test(name || "") && !!document.querySelector(`.tab[data-tab="${name}"]`);
+		const hashTab = location.hash.slice(1);
 		const savedTab = store.get("eventtracker-tab");
-		showTab(document.querySelector(`.tab[data-tab="${savedTab}"]`) ? savedTab : "events");
+		showTab(isTab(hashTab) ? hashTab : isTab(savedTab) ? savedTab : "events");
 
 		let meta = { ready: false, language: "en" };
 		try {

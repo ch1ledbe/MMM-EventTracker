@@ -89,3 +89,34 @@ test("setup seeds default source and types once", () => {
 	assert.strictEqual(Core.typeOf({ title: "Grünabfuhr" }, helper.state.types).name, "Grünabfuhr");
 	assert.strictEqual(Core.typeOf({ title: "Papiersammlung" }, helper.state.types).name, "Papier");
 });
+
+test("download waits and retries when the server rate-limits (HTTP 429)", async () => {
+	const helper = createHelper();
+	const realFetch = global.fetch;
+	const realTimeout = global.setTimeout;
+	const waits = [];
+	let calls = 0;
+	global.setTimeout = (fn, ms) => {
+		waits.push(ms);
+		return realTimeout(fn, 0);
+	};
+	global.fetch = async () => {
+		calls++;
+		const limited = calls === 1;
+		return {
+			ok: !limited,
+			status: limited ? 429 : 200,
+			headers: { get: (name) => (limited && name === "retry-after" ? "7" : "text/html") },
+			text: async () => "<html>ok</html>"
+		};
+	};
+	try {
+		const { text } = await helper.download("https://example.com/");
+		assert.strictEqual(text, "<html>ok</html>");
+		assert.strictEqual(calls, 2);
+		assert.deepStrictEqual(waits, [7000]);
+	} finally {
+		global.fetch = realFetch;
+		global.setTimeout = realTimeout;
+	}
+});
